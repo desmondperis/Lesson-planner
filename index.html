@@ -2045,6 +2045,20 @@ JSON.stringify(lesson),
     $("pdModal").style.display="flex";
   }
   async function exportNow(kind, parse, lesson, inp){
+    // Keep the CBSE-only neutralisation step: remove explicit religious references
+    // from the administrative lesson sections while leaving the original lesson,
+    // Bible-verse field, and all non-CBSE exports unchanged.
+    if((kind==="plan" || kind==="planpdf") && lesson){
+      setBusy(true,"Preparing the CBSE report wording…");
+      try{
+        lesson=await neutralizePlanLesson(lesson);
+      }catch(e){
+        setBusy(false,"");
+        showError("Couldn't prepare the neutral CBSE report wording — "+friendly(e));
+        return;
+      }
+      setBusy(false,"");
+    }
     if(kind==="pdf" || kind==="planpdf"){
       const isPlan = kind==="planpdf";
       setBusy(true, isPlan?"Building the CBSE report…":"Building the PDF…");
