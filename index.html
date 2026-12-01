@@ -1500,46 +1500,40 @@ JSON.stringify(lesson),
   function buildPlanBody(L, compact){
     L=L||{};
     const teacher=(currentDisplayName||"").trim();
-    const desig=lsGet("lp_desig").trim();
     const period=lsGet("lp_period").trim();
+    const topic=(L.title||"").trim();
+    const verseRef=(L.passageRef||(L.memoryVerse&&L.memoryVerse.ref)||"").trim();
+    const verseText=(L.passageText||(L.memoryVerse&&L.memoryVerse.text)||"").trim();
     const genObj=(L.generalObjective||"").trim();
     const specObj=(L.objectives||[]).filter(Boolean);
     const outcome=(L.learningOutcome||"").trim();
     const methodology=(L.methodology||[]).filter(Boolean);
     const tools=(L.tools||[]).filter(Boolean);
-    const activityLead=(L.activity||"").trim();
-    const activities=(L.activities||[]).filter(Boolean);
+    const activities=([L.activity].concat(L.activities||[])).filter(Boolean);
     const assignments=(L.assignments||[]).filter(Boolean);
-    const fs = compact ? "10.5px" : "12.5px";
-    const pad = compact ? "3px 8px" : "6px 9px";
-    const numw = compact ? "22px" : "28px";
-    const kw = compact ? "118px" : "150px";
-    const dash='<span style="color:#999">—</span>';
-    const li = arr => arr&&arr.length ? '<ul style="margin:3px 0;padding-left:18px">'+arr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>' : dash;
-    const actCell = () => {
-      if(!activityLead && !activities.length) return dash;
-      let s=""; if(activityLead) s+='<p style="margin:0 0 4px">'+esc(activityLead)+'</p>'; if(activities.length) s+=li(activities); return s;
-    };
-    const row=(n,k,v)=>'<tr>'
-      +'<td style="border:1px solid #c4ccdc;padding:'+pad+';background:#eef2fa;font-weight:bold;text-align:center;width:'+numw+';vertical-align:top">'+n+'</td>'
-      +'<td style="border:1px solid #c4ccdc;padding:'+pad+';background:#f6f8fc;font-weight:bold;width:'+kw+';vertical-align:top">'+k+'</td>'
-      +'<td style="border:1px solid #c4ccdc;padding:'+pad+';vertical-align:top">'+v+'</td></tr>';
-    let body=schoolHeader(false);
-    body+='<p style="text-align:center;font-family:Georgia,serif;font-size:'+(compact?"12px":"14px")+';letter-spacing:3px;color:#6c6553;text-transform:uppercase;margin:0 0 '+(compact?"1px":"3px")+'">Value Education</p>';
-    body+='<h1 style="text-align:center;font-family:Georgia,serif;font-size:'+(compact?"16px":"19px")+';margin:0 0 '+(compact?"5px":"8px")+';letter-spacing:1px;color:#34539b">CBSE REPORT</h1>';
-    body+='<p style="text-align:center;font-size:'+(compact?"12px":"14px")+';margin:0 0 2px"><strong>'+(teacher?esc(teacher):"&nbsp;")+'</strong>'+(desig?' <span style="font-weight:normal;color:#555">— '+esc(desig)+'</span>':'')+'</p>';
-    body+='<p style="text-align:center;font-size:'+(compact?"10.5px":"12.5px")+';color:#555;margin:0 0 '+(compact?"8px":"12px")+'">Time period: '+(period?esc(period):"____________")+'</p>';
-    body+='<table style="border-collapse:collapse;width:100%;font-size:'+fs+'">';
-    body+=row("1","Topic",L.title?esc(L.title):dash);
-    body+=row("2","General objective",genObj?esc(genObj):dash);
-    body+=row("3","Specific objectives",li(specObj));
-    body+=row("4","Learning outcome",outcome?esc(outcome):dash);
-    body+=row("5","Methodology",li(methodology));
-    body+=row("6","Tools",li(tools));
-    body+=row("7","Activities",actCell());
-    body+=row("8","Assignments",li(assignments));
-    body+='</table>';
-    body+='<p style="margin-top:'+(compact?"12px":"24px")+';font-size:'+(compact?"11px":"13px")+'">Signature: ____________________&nbsp;&nbsp;&nbsp;&nbsp;Date: '+esc(today())+'</p>';
+    const section=(n,title,content)=>'<section style="margin:0 0 9px;break-inside:avoid">'
+      +'<h2 style="font-family:Arial,sans-serif;font-size:16px;line-height:1.25;font-weight:700;margin:9px 0 6px;color:#111">'+n+'. '+title.toUpperCase()+'</h2>'
+      +content+'</section>';
+    const para=s=>'<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.35;margin:0 0 5px;color:#111">'+esc(s)+'</p>';
+    const bullets=arr=>arr.length?'<ul style="font-family:Arial,sans-serif;font-size:14px;line-height:1.35;list-style:none;padding:0 0 0 11px;margin:0;color:#111">'+arr.map(x=>'<li style="margin:0 0 7px;padding-left:0">• '+esc(x)+'</li>').join('')+'</ul>':'';
+    let body='<div style="font-family:Arial,sans-serif;color:#111;background:#fff;width:100%;min-height:1000px;position:relative">'
+      +'<h1 style="font-family:Arial,sans-serif;text-align:center;font-size:27px;line-height:1.15;font-weight:700;margin:0 0 4px;color:#111">LESSON PLAN</h1>'
+      +'<p style="font-family:Arial,sans-serif;text-align:center;font-size:16px;line-height:1.25;color:#555;margin:0 0 20px">'+esc(SCHOOL_NAME)+' • VALUE EDUCATION • CBSE REPORT</p>'
+      +'<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.35;margin:0 0 7px;color:#111"><strong>Submitted by:</strong> '+esc(teacher)+'&nbsp;&nbsp;&nbsp;&nbsp; <strong>Time period:</strong> '+esc(period||'________________')+'</p>'
+      +'<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.35;margin:0 0 20px;color:#111"><strong>Topic:</strong> '+esc(topic)+'</p>';
+    if(verseRef||verseText){
+      body+='<div style="margin:0 0 9px;break-inside:avoid"><h2 style="font-family:Arial,sans-serif;font-size:16px;line-height:1.25;font-weight:700;margin:0 0 6px;color:#111">BIBLE VERSE'+(verseRef?' – '+esc(verseRef.toUpperCase()):'')+'</h2>'
+        +(verseText?'<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.35;font-style:italic;margin:0 0 8px 18px;color:#111">“'+esc(verseText)+'”</p>':'')+'</div>';
+    }
+    body+=section(1,'General Objective',genObj?para(genObj):'');
+    body+=section(2,'Specific Objectives',bullets(specObj));
+    body+=section(3,'Learning Outcome',outcome?para(outcome):'');
+    body+=section(4,'Methodology',bullets(methodology));
+    body+=section(5,'Tools / Teaching Materials',bullets(tools));
+    body+=section(6,'Activities',bullets(activities));
+    body+=section(7,'Assignments',bullets(assignments));
+    body+='<p style="font-family:Arial,sans-serif;font-size:14px;font-weight:700;margin:28px 0 0;color:#111">Signature: ____________________________________&nbsp;&nbsp;&nbsp;&nbsp; Date: __________________</p>'
+      +'<p style="font-family:Arial,sans-serif;text-align:center;font-size:11px;color:#888;margin:110px 0 0">Value Education&nbsp; • &nbsp;'+esc(topic)+'&nbsp; • &nbsp;Page 1</p></div>';
     return body;
   }
   function logoB64(){ const m=/^data:image\/png;base64,([\s\S]*)$/.exec(SCHOOL_LOGO||""); return m?m[1]:""; }
@@ -1646,32 +1640,39 @@ JSON.stringify(lesson),
   function planInnerXml(L){
     L=L||{};
     const teacher=(currentDisplayName||"").trim();
-    const desig=lsGet("lp_desig").trim();
     const period=lsGet("lp_period").trim();
+    const topic=(L.title||"").trim();
+    const verseRef=(L.passageRef||(L.memoryVerse&&L.memoryVerse.ref)||"").trim();
+    const verseText=(L.passageText||(L.memoryVerse&&L.memoryVerse.text)||"").trim();
     const genObj=(L.generalObjective||"").trim();
     const specObj=(L.objectives||[]).filter(Boolean);
     const outcome=(L.learningOutcome||"").trim();
     const methodology=(L.methodology||[]).filter(Boolean);
     const tools=(L.tools||[]).filter(Boolean);
-    const activities=((L.activity?[L.activity]:[]).concat(L.activities||[])).filter(Boolean);
+    const activities=([L.activity].concat(L.activities||[])).filter(Boolean);
     const assignments=(L.assignments||[]).filter(Boolean);
-    let x=_docHeaderXml();
-    x+=_para({runs:[{text:"VALUE EDUCATION",sz:20,color:"6C6553"}],align:"center",spaceBefore:60,spaceAfter:0});
-    x+=_para({runs:[{text:"CBSE REPORT",b:true,sz:30,color:"34539B"}],align:"center",spaceBefore:20,spaceAfter:40});
-    x+=_para({runs:[{text:(teacher||" "),b:true,sz:24}].concat(desig?[{text:"  —  "+desig,sz:22,color:"555555"}]:[]),align:"center",spaceBefore:0,spaceAfter:20});
-    x+=_para({runs:[{text:"Time period: "+(period||"____________"),sz:20,color:"555555"}],align:"center",spaceBefore:0,spaceAfter:140});
-    const rows=[
-      ["1. Topic", L.title||"—"],
-      ["2. General objective", genObj||"—"],
-      ["3. Specific objectives", specObj.length?specObj:"—"],
-      ["4. Learning outcome", outcome||"—"],
-      ["5. Methodology", methodology.length?methodology:"—"],
-      ["6. Tools", tools.length?tools:"—"],
-      ["7. Activities", activities.length?activities:"—"],
-      ["8. Assignments", assignments.length?assignments:"—"]
-    ];
-    x+=_tableXml(rows);
-    x+=_para({runs:[{text:"Signature: ____________________      Date: "+today(),sz:22}],spaceBefore:240});
+    const run=(text,extra)=>Object.assign({text:text,sz:22},extra||{});
+    const para=(runs,opts)=>_para(Object.assign({runs:runs,spaceAfter:80},opts||{}));
+    const heading=(n,label)=>para([run(n+". "+label.toUpperCase(),{b:true,sz:23})],{spaceBefore:150,spaceAfter:45});
+    const bullets=arr=>arr.map(x=>para([run("• "+x)],{ind:240,spaceAfter:55})).join("");
+    let x="";
+    x+=para([run("LESSON PLAN",{b:true,sz:36})],{align:"center",spaceAfter:30});
+    x+=para([run(SCHOOL_NAME+" • VALUE EDUCATION • CBSE REPORT",{sz:22,color:"555555"})],{align:"center",spaceAfter:300});
+    x+=para([run("Submitted by: ",{b:true}),run(teacher),run("     Time period: ",{b:true}),run(period||"________________")],{spaceAfter:90});
+    x+=para([run("Topic: ",{b:true}),run(topic)],{spaceAfter:260});
+    if(verseRef||verseText){
+      x+=para([run("BIBLE VERSE"+(verseRef?" – "+verseRef.toUpperCase():""),{b:true,sz:23})],{spaceAfter:55});
+      if(verseText) x+=para([run("“"+verseText+"”",{i:true})],{ind:360,spaceAfter:120});
+    }
+    x+=heading(1,"General Objective")+(genObj?para([run(genObj)]):"");
+    x+=heading(2,"Specific Objectives")+bullets(specObj);
+    x+=heading(3,"Learning Outcome")+(outcome?para([run(outcome)]):"");
+    x+=heading(4,"Methodology")+bullets(methodology);
+    x+=heading(5,"Tools / Teaching Materials")+bullets(tools);
+    x+=heading(6,"Activities")+bullets(activities);
+    x+=heading(7,"Assignments")+bullets(assignments);
+    x+=para([run("Signature: ____________________________________      Date: __________________",{b:true})],{spaceBefore:260,spaceAfter:900});
+    x+=para([run("Value Education  •  "+topic+"  •  Page 1",{sz:18,color:"888888"})],{align:"center"});
     return x;
   }
   function _docWrap(innerXml){
@@ -2048,12 +2049,6 @@ JSON.stringify(lesson),
     $("pdModal").style.display="flex";
   }
   async function exportNow(kind, parse, lesson, inp){
-    if(kind==="plan" || kind==="planpdf"){
-      setBusy(true,"Preparing the CBSE report…");
-      try{ lesson = await neutralizePlanLesson(lesson); }
-      catch(e){ setBusy(false,""); showError("Couldn't prepare the CBSE report — "+friendly(e)); return; }
-      setBusy(false,"");
-    }
     if(kind==="pdf" || kind==="planpdf"){
       const isPlan = kind==="planpdf";
       setBusy(true, isPlan?"Building the CBSE report…":"Building the PDF…");
