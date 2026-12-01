@@ -1647,7 +1647,7 @@ JSON.stringify(lesson),
     const tools=(L.tools||[]).filter(Boolean);
     const activities=([L.activity].concat(L.activities||[])).filter(Boolean);
     const assignments=(L.assignments||[]).filter(Boolean);
-    const run=(text,extra)=>Object.assign({text:text,sz:22},extra||{});
+    const run=(text,extra)=>Object.assign({text:text,sz:22,font:"Arial"},extra||{});
     const para=(runs,opts)=>_para(Object.assign({runs:runs,spaceAfter:80},opts||{}));
     const heading=(n,label)=>para([run(n+". "+label.toUpperCase(),{b:true,sz:23})],{spaceBefore:150,spaceAfter:45});
     const bullets=arr=>arr.map(x=>para([run("• "+x)],{ind:240,spaceAfter:55})).join("");
