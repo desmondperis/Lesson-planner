@@ -1560,7 +1560,7 @@ JSON.stringify(lesson),
   function pngSize(bytes){ try{ if(bytes.length>24){ const w=(bytes[16]<<24|bytes[17]<<16|bytes[18]<<8|bytes[19])>>>0; const h=(bytes[20]<<24|bytes[21]<<16|bytes[22]<<8|bytes[23])>>>0; if(w&&h) return {w:w,h:h}; } }catch(_){} return {w:160,h:160}; }
   function _run(r){
     const hindi = currentMode!=="en";
-    const fonts = hindi ? '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Nirmala UI"/>' : '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>';
+    const fonts = r.font ? '<w:rFonts w:ascii="'+r.font+'" w:hAnsi="'+r.font+'" w:cs="'+r.font+'"/>' : (hindi ? '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Nirmala UI"/>' : '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>');
     let pr='<w:rPr>'+fonts;
     if(r.b) pr+='<w:b/><w:bCs/>';
     if(r.i) pr+='<w:i/><w:iCs/>';
