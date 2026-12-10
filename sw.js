@@ -3,7 +3,7 @@
    and you never get served a stale copy of index.html. The cache is only a
    fallback for when the device is offline. */
 
-const CACHE = "lesson-planner-v2";
+const CACHE = "lesson-planner-v3";
 const SHELL = [
   "./",
   "./manifest.webmanifest",
