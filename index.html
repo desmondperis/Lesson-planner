@@ -1557,7 +1557,7 @@ JSON.stringify(lesson),
     body+=section(6,'Activities',bullets(activities));
     body+=section(7,'Assignments',bullets(assignments));
     body+='<p style="font-family:Arial,sans-serif;font-size:14px;font-weight:700;margin:28px 0 0;color:#111">Signature: ____________________________________&nbsp;&nbsp;&nbsp;&nbsp; Date: __________________</p>'
-      +'<p style="font-family:Arial,sans-serif;text-align:center;font-size:11px;color:#888;margin:110px 0 0">Value Education&nbsp; • &nbsp;'+esc(topic)+'&nbsp; • &nbsp;Page 1</p></div>';
+      +'</div>';
     return body;
   }
   function logoB64(){ const m=/^data:image\/png;base64,([\s\S]*)$/.exec(SCHOOL_LOGO||""); return m?m[1]:""; }
@@ -1696,7 +1696,6 @@ JSON.stringify(lesson),
     x+=heading(6,"Activities")+bullets(activities);
     x+=heading(7,"Assignments")+bullets(assignments);
     x+=para([run("Signature: ____________________________________      Date: __________________",{b:true})],{spaceBefore:260,spaceAfter:900});
-    x+=para([run("Value Education  •  "+topic+"  •  Page 1",{sz:18,color:"888888"})],{align:"center"});
     return x;
   }
   function _docWrap(innerXml){
@@ -1764,14 +1763,14 @@ JSON.stringify(lesson),
       setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(_){} }, 60000);
     }catch(_){ showError("Couldn't open a printable version — please use the Word export, which works offline."); }
   }
-  async function exportPDFInner(innerHtml, outName, onePage){
+  async function exportPDFInner(innerHtml, outName, onePage, cbseReport){
     const hi = currentMode!=="en";
     const bodyFont = hi ? "'Noto Serif Devanagari',Georgia,serif" : "Georgia,'Times New Roman',serif";
     const W=760;
     const cover=document.createElement("div");
     cover.style.cssText="position:fixed;inset:0;background:#ffffff;z-index:2147483645";
     const holder=document.createElement("div");
-    holder.style.cssText="position:absolute;top:0;left:0;width:"+W+"px;background:#ffffff;padding:26px 22px;font-family:"+bodyFont+";color:#283154;line-height:1.55;z-index:2147483646";
+    holder.style.cssText="position:absolute;top:0;left:0;width:"+W+"px;background:#ffffff;padding:"+(cbseReport?"26px 22px":"26px 22px")+";font-family:"+(cbseReport?"Arial,sans-serif":bodyFont)+";color:"+(cbseReport?"#111":"#283154")+";line-height:"+(cbseReport?"1.35":"1.55")+";z-index:2147483646";
     holder.innerHTML=innerHtml;
     document.body.appendChild(cover); document.body.appendChild(holder);
     let canvas;
@@ -1797,7 +1796,7 @@ JSON.stringify(lesson),
       const { jsPDF } = window.jspdf;
       const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
       const pageW=pdf.internal.pageSize.getWidth(), pageH=pdf.internal.pageSize.getHeight();
-      const margin=10, imgWmm=pageW-margin*2;
+      const margin=cbseReport?20:10, imgWmm=pageW-margin*2;
       if(onePage){
         const naturalHmm = canvas.height/(canvas.width/imgWmm);
         const maxHmm = pageH-margin*2;
@@ -1820,7 +1819,7 @@ JSON.stringify(lesson),
         slice.getContext("2d").drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
         if(pageNum>0) pdf.addPage();
         pdf.addImage(slice.toDataURL("image/jpeg",0.95), "JPEG", margin, margin, imgWmm, sliceH/pxPerMm);
-        pdf.setFontSize(9); pdf.setTextColor(150,150,150); pdf.text(String(pageNum+1), pageW/2, pageH-6, {align:"center"});
+        if(!cbseReport){ pdf.setFontSize(9); pdf.setTextColor(150,150,150); pdf.text(String(pageNum+1), pageW/2, pageH-6, {align:"center"}); }
         y+=sliceH; pageNum++;
       }
       pdf.save(outName+".pdf");
@@ -2092,7 +2091,7 @@ JSON.stringify(lesson),
       setBusy(true, isPlan?"Building the CBSE report…":"Building the PDF…");
       try{
         await loadPdfLib();
-        await exportPDFInner(isPlan ? buildPlanBody(lesson, planCompact) : buildPrintInner(parse), fileName(parse)+(isPlan?(planCompact?"_cbse_report_1page":"_cbse_report"):""), isPlan && planCompact);
+        await exportPDFInner(isPlan ? buildPlanBody(lesson, planCompact) : buildPrintInner(parse), fileName(parse)+(isPlan?(planCompact?"_cbse_report_1page":"_cbse_report"):""), isPlan && planCompact, isPlan);
         setBusy(false,"");
       }catch(e){
         setBusy(false,"");
