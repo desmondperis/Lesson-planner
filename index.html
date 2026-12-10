@@ -2085,6 +2085,11 @@ JSON.stringify(lesson),
         return;
       }
       setBusy(false,"");
+      // The report heading must preserve the exact topic supplied in the input form;
+      // do not let the neutralisation model paraphrase, capitalise, or rename it.
+      if(inp && typeof inp.topic==="string" && inp.topic.trim()){
+        lesson=Object.assign({}, lesson, {title:inp.topic.trim()});
+      }
     }
     if(kind==="pdf" || kind==="planpdf"){
       const isPlan = kind==="planpdf";
